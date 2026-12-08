@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { z } from "zod";
@@ -27,6 +28,7 @@ export function App() {
   const [catalogo, setCatalogo] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(null);
+  const [busqueda, setBusqueda] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     setCatalogo({ estado: "cargando" });
@@ -50,7 +52,8 @@ export function App() {
     {heroeSeleccionado && <p role="status">Héroe seleccionado: <span>{heroeSeleccionado.nombre}</span></p>}
     {catalogo.estado === "cargando" ? <p role="status">Buscando héroes…</p> : catalogo.estado === "error" ? <div role="alert"><p>{catalogo.mensaje}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : <>
       <h2>{catalogo.datos.length} héroes disponibles</h2>
-      <div className="catalogo">{catalogo.datos.map(heroe => <div key={heroe.id}>
+      <label>Buscar héroe <input value={busqueda} onChange={evento => setBusqueda(evento.target.value)} placeholder="Escribe un nombre" /></label>
+      <div className="catalogo">{filtrarHeroes(catalogo.datos, busqueda).map(heroe => <div key={heroe.id}>
         {heroe.arte && <div className="retrato" role="img" aria-label={heroe.nombre} style={{ backgroundImage: "url(" + heroe.arte.retrato + ")", backgroundSize: heroe.arte.columnas * 100 + "% " + heroe.arte.filas * 100 + "%", backgroundPosition: heroe.arte.columna / (heroe.arte.columnas - 1) * 100 + "% " + heroe.arte.fila / (heroe.arte.filas - 1) * 100 + "%" }} />}
         <TarjetaHeroe heroe={heroe} onReclutar={setHeroeSeleccionado} />
       </div>)}</div>
