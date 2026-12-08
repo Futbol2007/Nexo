@@ -31,7 +31,12 @@ export function App() {
   const [intento, setIntento] = useState(0);
   const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [busqueda, setBusqueda] = useState("");
+  const [briefing, setBriefing] = useState<{ nombre: string; presupuesto: number } | null>(null);
   const resumen = resumirEquipo(equipo);
+  const cargarBriefing = async () => {
+    const { etiquetaMision } = await import("../../../packages/dominio/etiqueta");
+    setBriefing(etiquetaMision({ nombre: "", presupuesto: 0 }));
+  };
   useEffect(() => {
     const controller = new AbortController();
     setCatalogo({ estado: "cargando" });
@@ -52,6 +57,8 @@ export function App() {
   }, [intento]);
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
+    <button onClick={cargarBriefing}>Cargar ejemplo de misión</button>
+    {briefing && <p role="status">Briefing: «{briefing?.nombre}» · {briefing?.presupuesto ?? 0} créditos</p>}
     {equipo.length > 0 && <section aria-label="Resumen del equipo">
       <p role="status">Equipo: {equipo.map(heroe => heroe.nombre).join(", ")}</p>
       <p>Coste: {sumarCreditos(...equipo.map(heroe => heroe.coste))} créditos · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}</p>
