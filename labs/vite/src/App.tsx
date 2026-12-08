@@ -1,30 +1,56 @@
 import { useEffect, useState } from "react";
+import type { EstadoCarga } from "../../../packages/dominio/estado";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
+import { z } from "zod";
+
+const CatalogoSchema = z.object({
+  heroes: z.array(z.object({
+    id: z.number().int(),
+    nombre: z.string().min(1),
+    rol: z.string().min(1),
+    coste: z.number().nonnegative(),
+    fuerza: z.number(),
+    inteligencia: z.number(),
+    velocidad: z.number(),
+    arte: z.object({
+      retrato: z.string(),
+      columna: z.number(),
+      fila: z.number(),
+      columnas: z.number(),
+      filas: z.number(),
+    }).optional(),
+  })),
+});
 
 export function App() {
-  const [heroes, setHeroes] = useState<Heroe[]>([]);
-  const [error, setError] = useState("");
-  const [cargando, setCargando] = useState(true);
+  const [catalogo, setCatalogo] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    setCargando(true);
-    setError("");
-    fetch((import.meta.env.VITE_API_URL) + "/catalogo", { signal: controller.signal })
+    setCatalogo({ estado: "cargando" });
+    const fixtureInvalido = import.meta.env.DEV && new URLSearchParams(window.location.search).get("fixture") === "invalido";
+    const url = fixtureInvalido ? "/fixtures/catalogo-invalido.json" : (import.meta.env.VITE_API_URL) + "/catalogo";
+    fetch(url, { signal: controller.signal })
       .then(r => { if (!r.ok) throw new Error("No pudimos cargar los héroes"); return r.json(); })
-      .then(datos => { if (!Array.isArray(datos.heroes)) throw new Error("Catálogo inválido"); setHeroes(datos.heroes); })
-      .catch(e => { if (!controller.signal.aborted) setError(String(e)); })
-      .finally(() => { if (!controller.signal.aborted) setCargando(false); });
+      .then(datos => {
+        const resultado = CatalogoSchema.safeParse(datos);
+        if (!resultado.success) {
+          const detalle = resultado.error.issues.map(issue => `${issue.path.join(".")}: ${issue.message}`).join("; ");
+          throw new Error(`Catálogo inválido: ${detalle}`);
+        }
+        setCatalogo({ estado: "listo", datos: resultado.data.heroes });
+      })
+      .catch(e => { if (!controller.signal.aborted) setCatalogo({ estado: "error", mensaje: String(e) }); });
     return () => controller.abort();
   }, [intento]);
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
     {heroeSeleccionado && <p role="status">Héroe seleccionado: <span>{heroeSeleccionado.nombre}</span></p>}
-    {cargando ? <p role="status">Buscando héroes…</p> : error ? <div role="alert"><p>{error}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : <>
-      <h2>{heroes.length} héroes disponibles</h2>
-      <div className="catalogo">{heroes.map(heroe => <div key={heroe.id}>
+    {catalogo.estado === "cargando" ? <p role="status">Buscando héroes…</p> : catalogo.estado === "error" ? <div role="alert"><p>{catalogo.mensaje}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : <>
+      <h2>{catalogo.datos.length} héroes disponibles</h2>
+      <div className="catalogo">{catalogo.datos.map(heroe => <div key={heroe.id}>
         {heroe.arte && <div className="retrato" role="img" aria-label={heroe.nombre} style={{ backgroundImage: "url(" + heroe.arte.retrato + ")", backgroundSize: heroe.arte.columnas * 100 + "% " + heroe.arte.filas * 100 + "%", backgroundPosition: heroe.arte.columna / (heroe.arte.columnas - 1) * 100 + "% " + heroe.arte.fila / (heroe.arte.filas - 1) * 100 + "%" }} />}
         <TarjetaHeroe heroe={heroe} onReclutar={setHeroeSeleccionado} />
       </div>)}</div>
