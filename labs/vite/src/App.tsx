@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
+import { cargarJSON } from "../../../packages/dominio/cargar";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
@@ -32,6 +33,7 @@ export function App() {
   const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [busqueda, setBusqueda] = useState("");
   const [briefing, setBriefing] = useState<{ nombre: string; presupuesto: number } | null>(null);
+  const controladorActual = useRef<AbortController | null>(null);
   const resumen = resumirEquipo(equipo);
   const cargarBriefing = async () => {
     const { etiquetaMision } = await import("../../../packages/dominio/etiqueta");
@@ -39,12 +41,12 @@ export function App() {
   };
   useEffect(() => {
     const controller = new AbortController();
+    controladorActual.current = controller;
     setCatalogo({ estado: "cargando" });
     const fixtureInvalido = import.meta.env.DEV && new URLSearchParams(window.location.search).get("fixture") === "invalido";
     const url = fixtureInvalido ? "/fixtures/catalogo-invalido.json" : (import.meta.env.VITE_API_URL) + "/catalogo";
-    fetch(url, { signal: controller.signal })
-      .then(r => { if (!r.ok) throw new Error("No pudimos cargar los héroes"); return r.json(); })
-      .then(datos => {
+    Promise.all([cargarJSON<unknown>(url, controller.signal)])
+      .then(([datos]) => {
         const resultado = CatalogoSchema.safeParse(datos);
         if (!resultado.success) {
           const detalle = resultado.error.issues.map(issue => `${issue.path.join(".")}: ${issue.message}`).join("; ");
@@ -53,8 +55,15 @@ export function App() {
         setCatalogo({ estado: "listo", datos: resultado.data.heroes });
       })
       .catch(e => { if (!controller.signal.aborted) setCatalogo({ estado: "error", mensaje: String(e) }); });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      if (controladorActual.current === controller) controladorActual.current = null;
+    };
   }, [intento]);
+  const cancelarCarga = () => {
+    controladorActual.current?.abort();
+    setCatalogo({ estado: "error", mensaje: "Carga cancelada." });
+  };
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
     <button onClick={cargarBriefing}>Cargar ejemplo de misión</button>
@@ -63,7 +72,7 @@ export function App() {
       <p role="status">Equipo: {equipo.map(heroe => heroe.nombre).join(", ")}</p>
       <p>Coste: {sumarCreditos(...equipo.map(heroe => heroe.coste))} créditos · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}</p>
     </section>}
-    {catalogo.estado === "cargando" ? <p role="status">Buscando héroes…</p> : catalogo.estado === "error" ? <div role="alert"><p>{catalogo.mensaje}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : <>
+    {catalogo.estado === "cargando" ? <div><p role="status">Buscando héroes…</p><button onClick={cancelarCarga}>Cancelar carga</button></div> : catalogo.estado === "error" ? <div role="alert"><p>{catalogo.mensaje}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : <>
       <h2>{catalogo.datos.length} héroes disponibles</h2>
       <label>Buscar héroe <input value={busqueda} onChange={evento => setBusqueda(evento.target.value)} placeholder="Escribe un nombre" /></label>
       <div className="catalogo">{filtrarHeroes(catalogo.datos, busqueda).map(heroe => <div key={heroe.id}>
