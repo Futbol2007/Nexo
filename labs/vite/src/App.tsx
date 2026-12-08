@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
@@ -53,14 +54,14 @@ export function App() {
     <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
     {equipo.length > 0 && <section aria-label="Resumen del equipo">
       <p role="status">Equipo: {equipo.map(heroe => heroe.nombre).join(", ")}</p>
-      <p>Coste: {resumen.coste} créditos · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}</p>
+      <p>Coste: {sumarCreditos(...equipo.map(heroe => heroe.coste))} créditos · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}</p>
     </section>}
     {catalogo.estado === "cargando" ? <p role="status">Buscando héroes…</p> : catalogo.estado === "error" ? <div role="alert"><p>{catalogo.mensaje}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : <>
       <h2>{catalogo.datos.length} héroes disponibles</h2>
       <label>Buscar héroe <input value={busqueda} onChange={evento => setBusqueda(evento.target.value)} placeholder="Escribe un nombre" /></label>
       <div className="catalogo">{filtrarHeroes(catalogo.datos, busqueda).map(heroe => <div key={heroe.id}>
         {heroe.arte && <div className="retrato" role="img" aria-label={heroe.nombre} style={{ backgroundImage: "url(" + heroe.arte.retrato + ")", backgroundSize: heroe.arte.columnas * 100 + "% " + heroe.arte.filas * 100 + "%", backgroundPosition: heroe.arte.columna / (heroe.arte.columnas - 1) * 100 + "% " + heroe.arte.fila / (heroe.arte.filas - 1) * 100 + "%" }} />}
-        <TarjetaHeroe heroe={heroe} onReclutar={recluta => setEquipo(actual => actual.some(miembro => miembro.id === recluta.id) ? actual : [...actual, recluta])} />
+        <TarjetaHeroe heroe={heroe} onReclutar={recluta => setEquipo(actual => reclutar(actual, recluta))} />
       </div>)}</div>
     </>}
   </main>;

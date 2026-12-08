@@ -16,6 +16,7 @@
   },
   "include": [
     "labs/vite/src",
-    "packages/dominio"
+    "packages/dominio",
+    "tests/unit/reclutar.test.ts"
   ]
 }
