@@ -1,0 +1,13 @@
+{
+  "heroes": [
+    {
+      "id": 1,
+      "nombre": "Astra",
+      "rol": "Exploradora",
+      "coste": "250",
+      "fuerza": 70,
+      "inteligencia": 85,
+      "velocidad": 90
+    }
+  ]
+}
