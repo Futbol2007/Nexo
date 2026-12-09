@@ -1,12 +1,24 @@
 import type { Heroe } from "./tipos";
 
-export function resumirEquipo(equipo: Heroe[]) {
+export function mediaEstadisticas(
+  fuerza: number,
+  inteligencia: number,
+  velocidad: number,
+): number {
+  return (fuerza + inteligencia + velocidad) / 3;
+}
+
+export function resumirEquipo(equipo: Heroe[], media = mediaEstadisticas) {
   const acumulado = equipo.reduce(
     (total, heroe) => {
       if (!heroe) return total;
 
       total.coste += heroe.coste;
-      total.estadisticas += heroe.fuerza + heroe.inteligencia + heroe.velocidad;
+      total.estadisticas += media(
+        heroe.fuerza,
+        heroe.inteligencia,
+        heroe.velocidad,
+      );
       total.roles.add(heroe.rol);
 
       return total;
@@ -16,7 +28,7 @@ export function resumirEquipo(equipo: Heroe[]) {
 
   return {
     coste: acumulado.coste,
-    potencia: Math.round(acumulado.estadisticas / 3),
+    potencia: Math.round(acumulado.estadisticas),
     roles: [...acumulado.roles],
   };
 }
