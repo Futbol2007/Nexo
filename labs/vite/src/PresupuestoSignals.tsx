@@ -8,7 +8,10 @@ export function PresupuestoSignals() {
   const [nuevoCoste, setNuevoCoste] = useState("25");
 
   return (
-    <section aria-labelledby="titulo-presupuesto-signals">
+    <section
+      className="superficie"
+      aria-labelledby="titulo-presupuesto-signals"
+    >
       <h2 id="titulo-presupuesto-signals">Presupuesto con Signals</h2>
       <p role="status">Disponible: {presupuesto.disponible.value} créditos</p>
       <label>
@@ -21,6 +24,7 @@ export function PresupuestoSignals() {
         />
       </label>
       <button
+        className="boton-primario"
         type="button"
         onClick={() => {
           const coste = Number(nuevoCoste);
@@ -35,6 +39,7 @@ export function PresupuestoSignals() {
             <li key={`${indice}-${coste}`}>
               {coste} créditos{" "}
               <button
+                className="boton-primario"
                 type="button"
                 onClick={() => presupuesto.retirar(indice)}
                 aria-label={`Retirar coste ${coste}`}

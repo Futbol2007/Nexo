@@ -104,13 +104,18 @@ function ContenidoApp() {
   return (
     <main>
       <header>
-        <p>RETO 04 / MI LABORATORIO</p>
+        <p className="kicker">RETO 04 / MI LABORATORIO</p>
         <h1>NEXO</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
-      <button onClick={cargarBriefing}>Cargar ejemplo de misión</button>
+      <button className="boton-primario" onClick={cargarBriefing}>
+        Cargar ejemplo de misión
+      </button>
       <PresupuestoSignals />
-      <section aria-labelledby="titulo-importar-seleccion">
+      <section
+        className="superficie"
+        aria-labelledby="titulo-importar-seleccion"
+      >
         <h2 id="titulo-importar-seleccion">Importar selección</h2>
         <p>
           Normaliza una lista JSON importada. Los errores del formulario de
@@ -124,7 +129,11 @@ function ContenidoApp() {
             onChange={(evento) => setSeleccionImportada(evento.target.value)}
           />
         </label>
-        <button type="button" onClick={importarSeleccion}>
+        <button
+          className="boton-primario"
+          type="button"
+          onClick={importarSeleccion}
+        >
           Importar selección
         </button>
         {errorImportacion && <p role="alert">{errorImportacion}</p>}
@@ -137,7 +146,7 @@ function ContenidoApp() {
         </p>
       )}
       {equipo.length > 0 && (
-        <section aria-label="Resumen del equipo">
+        <section className="superficie" aria-label="Resumen del equipo">
           <p role="status">
             Equipo: {equipo.map((heroe) => heroe.nombre).join(", ")}
           </p>
@@ -146,12 +155,18 @@ function ContenidoApp() {
             créditos · Potencia: {resumen.potencia} · Roles:{" "}
             {resumen.roles.join(", ")}
           </p>
-          <button onClick={() => despachar({ tipo: "vaciar" })}>
+          <button
+            className="boton-primario"
+            onClick={() => despachar({ tipo: "vaciar" })}
+          >
             Vaciar equipo
           </button>
         </section>
       )}
-      <button onClick={() => setMostrarCatalogo((mostrar) => !mostrar)}>
+      <button
+        className="boton-primario"
+        onClick={() => setMostrarCatalogo((mostrar) => !mostrar)}
+      >
         {mostrarCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}
       </button>
       {mostrarCatalogo && (

@@ -23,7 +23,9 @@ export function Catalogo({
     return (
       <div role="alert">
         <p>{error}</p>
-        <button onClick={reintentar}>Reintentar</button>
+        <button className="boton-primario" onClick={reintentar}>
+          Reintentar
+        </button>
       </div>
     );
 
