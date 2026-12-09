@@ -1,0 +1,50 @@
+/* Estilos propios de la tarjeta. Solo tokens: sin colores, px de texto ni espacios a mano. */
+.tarjeta {
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  transition:
+    transform var(--duracion-media) var(--curva-nexo),
+    border-color var(--duracion-media) var(--curva-nexo),
+    box-shadow var(--duracion-media) var(--curva-nexo);
+}
+
+.tarjeta:hover {
+  border-color: var(--color-borde-fuerte);
+  transform: translateY(-3px);
+  box-shadow: var(--sombra-elevada);
+}
+
+.seleccionada {
+  background: var(--color-superficie-activa);
+  border-color: var(--color-acento);
+}
+
+.cuerpo {
+  display: grid;
+  gap: var(--espacio-3);
+  padding: var(--espacio-5);
+}
+
+.rol {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+
+.nombre {
+  margin: var(--espacio-1) 0 var(--espacio-4);
+  color: var(--color-texto);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  line-height: var(--altura-linea-titulo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta:hover {
+    transform: none;
+  }
+}
