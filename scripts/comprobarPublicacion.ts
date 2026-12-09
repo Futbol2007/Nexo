@@ -1,4 +1,7 @@
-export async function comprobarPublicacion(frontend: string, api: string): Promise<{lista:boolean; frontend:number|null; api:number|null}> {
+export async function comprobarPublicacion(
+  frontend: string,
+  api: string,
+): Promise<{ lista: boolean; frontend: number | null; api: number | null }> {
   const frontendBase = frontend.replace(/\/+$/, "");
   const apiBase = api.replace(/\/+$/, "");
 
