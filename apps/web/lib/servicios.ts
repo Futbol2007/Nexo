@@ -1,6 +1,5 @@
 export type EntradaEquipo = { nombre: string; integrantes: number[] };
-
-const BASE_API = "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
+import { API_NEXO } from "./config";
 
 async function solicitarJSON(url: string, opciones: RequestInit = {}) {
   const response = await fetch(url, opciones);
@@ -37,17 +36,17 @@ async function solicitarJSON(url: string, opciones: RequestInit = {}) {
 }
 
 export async function obtenerHeroes(pagina: number) {
-  return solicitarJSON(`${BASE_API}/heroes?pagina=${pagina}`, {
+  return solicitarJSON(`${API_NEXO}/heroes?pagina=${pagina}`, {
     method: "GET",
   });
 }
 
 export async function obtenerHeroe(id: number) {
-  return solicitarJSON(`${BASE_API}/heroes/${id}`, { method: "GET" });
+  return solicitarJSON(`${API_NEXO}/heroes/${id}`, { method: "GET" });
 }
 
 export async function crearEquipo(token: string, datos: EntradaEquipo) {
-  return solicitarJSON(`${BASE_API}/equipos`, {
+  return solicitarJSON(`${API_NEXO}/equipos`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,

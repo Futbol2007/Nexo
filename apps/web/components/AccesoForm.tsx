@@ -45,10 +45,16 @@ export function AccesoForm() {
   }
 
   return (
-    <section aria-labelledby="titulo-acceso">
+    <section className="acceso-card superficie" aria-labelledby="titulo-acceso">
+      <p className="kicker">Red segura / Acceso de agente</p>
       <h1 id="titulo-acceso">
         {modo === "login" ? "Ingresar" : "Crear cuenta"}
       </h1>
+      <p className="acceso-intro">
+        {modo === "login"
+          ? "Conéctate para guardar tu equipo y entrar a las operaciones."
+          : "Crea una cuenta de operador para formar parte de NEXO."}
+      </p>
       <form
         onSubmit={(evento) => {
           evento.preventDefault();
