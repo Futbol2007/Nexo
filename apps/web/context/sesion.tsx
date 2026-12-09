@@ -1,13 +1,9 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
+import type { Sesion } from "../lib/autenticacion";
 
-export type Usuario = {
-  id: number;
-  usuario: string;
-  rol: "operador" | "coordinador";
-};
-export type Sesion = { token: string; expiraEn: string; usuario: Usuario };
+export type { Sesion, Usuario } from "../lib/autenticacion";
 
 type ValorSesion = {
   sesion: Sesion | null;
