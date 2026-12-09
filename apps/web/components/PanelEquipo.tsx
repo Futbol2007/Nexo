@@ -32,7 +32,7 @@ export function PanelEquipo({ misionId }: Props) {
         asignarEquipo por GraphQL (paso 22) o con crearAsignacion. Muestra los
         errores de la API (400, 401, 409) junto al botón.
       </Pendiente>
-      <EquipoForm integrantesIniciales={ids} />
+      <EquipoForm integrantesIniciales={ids} misionId={misionId} />
     </aside>
   );
 }
