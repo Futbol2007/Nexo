@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
 import { crearEquipo } from "../lib/operaciones";
 import { equipoSchema } from "../lib/formulario";
+import { interpretarEquipo } from "../lib/respuestaEquipo";
 import { useSesion } from "../context/sesion";
 import type { Heroe } from "../../../packages/dominio/tipos";
 
@@ -94,14 +95,24 @@ export function EquipoForm({
 
     try {
       const respuesta = await crearEquipo(sesion.token, resultado.data);
-      setGuardado(JSON.stringify(respuesta));
+      const equipo = interpretarEquipo(respuesta);
+      if (!equipo.ok) {
+        setErrorServidor(`Formato de respuesta: ${equipo.error}.`);
+        return;
+      }
+      setGuardado(JSON.stringify(equipo.equipo));
     } catch (causa) {
       const status =
         typeof causa === "object" && causa !== null && "status" in causa
           ? causa.status
           : undefined;
       if (status === 401) limpiarSesion();
-      setErrorServidor(causa instanceof Error ? causa.message : String(causa));
+      const mensaje = causa instanceof Error ? causa.message : String(causa);
+      setErrorServidor(
+        typeof status === "number"
+          ? `Error HTTP ${status}: ${mensaje}`
+          : `Error de red: ${mensaje}`,
+      );
     }
   }
 
