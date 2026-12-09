@@ -1,34 +1,56 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
-import { PanelEquipo } from "../../../components/PanelEquipo";
 import { MissionBriefing } from "../../../components/MissionBriefing";
-import { Pendiente } from "../../../components/Pendiente";
+import { PanelEquipo } from "../../../components/PanelEquipo";
+import { PlazasEscuadron } from "../../../components/PlazasEscuadron";
+import { API_NEXO } from "../../../lib/config";
+import { catalogoSchema } from "../../../lib/catalogoTipos";
+import { cargarCatalogoServidor } from "../../../lib/catalogoServidor";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-// Formación de un equipo para una misión. La clase tema-formacion cambia el acento a
-// dorado en todo lo que está dentro (paso 31), sin estilos nuevos en los componentes.
 export default async function Formacion({ params }: Props) {
   const { id } = await params;
   const misionId = Number(id);
+  if (!Number.isInteger(misionId) || misionId < 1) notFound();
+
+  const catalogo = catalogoSchema.parse(
+    await cargarCatalogoServidor(API_NEXO),
+  );
+  const mision = catalogo.misiones.find((item) => item.id === misionId);
+  if (!mision) notFound();
+
   return (
-    <main className="pagina tema-formacion">
-      <Link href="/">← Volver a la campaña</Link>
-      <p className="kicker">Cuartel de operaciones</p>
-      <h1>Formación · misión {id}</h1>
-      <MissionBriefing id={misionId} />
-      <div className="dos-columnas">
-        <section aria-label="Héroes disponibles">
-          <FiltrosCatalogo />
-          <Pendiente pasos={[17, 25]} titulo="Héroes para reclutar">
-            Reutiliza la lista del catálogo con TarjetaHeroe. El botón Reclutar
-            despacha
-            {' { tipo: "añadir", id } '} y marca la tarjeta como seleccionada.
-          </Pendiente>
-        </section>
-        <PanelEquipo misionId={misionId} />
+    <main className="pagina pagina-formacion tema-formacion">
+      <header className="sala-portada">
+        <Link className="enlace-regreso" href="/">
+          <span aria-hidden="true">←</span> Volver a la campaña
+        </Link>
+        <div className="sala-intro">
+          <div>
+            <p className="kicker">Preparación del escuadrón</p>
+            <h1>{mision.nombre}</h1>
+            <p>{mision.descripcion ?? "Recluta tus unidades. Equilibra los roles. Prepara la operación."}</p>
+          </div>
+          <a className="sala-enlace-objetivo" href="#requisitos-mision">
+            Objetivo y condiciones <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </header>
+
+      <PlazasEscuadron heroes={catalogo.heroes} riesgo={mision.riesgo ?? "Moderado"} />
+
+      <div className="formacion-layout">
+        <FiltrosCatalogo heroes={catalogo.heroes} presupuesto={mision.presupuesto} />
+        <PanelEquipo
+          heroes={catalogo.heroes}
+          mision={mision}
+          misionId={misionId}
+          briefing={<MissionBriefing id={misionId} />}
+        />
       </div>
     </main>
   );

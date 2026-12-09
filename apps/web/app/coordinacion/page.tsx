@@ -1,18 +1,26 @@
-import { Pendiente } from "../../components/Pendiente";
+import { CrearMisionForm } from "../../components/CrearMisionForm";
 
-// Vista de coordinación. La cabecera solo enlaza aquí si el rol es coordinador, pero
-// la API verifica el permiso: un operador que entre por la URL recibe 403.
 export default function Coordinacion() {
   return (
-    <main className="pagina">
-      <p className="kicker">Vista de coordinación</p>
-      <h1>Publicar misión</h1>
-      <Pendiente pasos={[19, 20]} titulo="Formulario de nueva misión">
-        Pide nombre, lugar, presupuesto (1 a 1000), objetivo (1 a 400) y roles
-        requeridos sin repetir. Envía POST /misiones con el token. Un 201
-        muestra la misión creada; un 403 muestra acceso denegado; un 400 muestra
-        los errores de cada campo.
-      </Pendiente>
+    <main className="pagina pagina-coordinacion">
+      <header className="cabecera-vista">
+        <p className="kicker">Vista de coordinación / Central NEXO</p>
+        <h1>La ciudad necesita nuevas misiones.</h1>
+        <p>Publica objetivos para que los equipos de campo preparen su próxima operación.</p>
+      </header>
+      <div className="coordinacion-layout">
+        <CrearMisionForm />
+        <aside className="nota-coordinacion superficie">
+          <p className="kicker">Permisos de publicación</p>
+          <h2>Una misión, un equipo preparado.</h2>
+          <p>La API verifica el rol de la cuenta en cada envío. Las cuentas operadoras reciben acceso denegado; solo una coordinadora puede publicar.</p>
+          <ul>
+            <li>Presupuesto entre 1 y 1000 créditos.</li>
+            <li>Potencia objetivo entre 1 y 400.</li>
+            <li>Roles seleccionados sin repetir.</li>
+          </ul>
+        </aside>
+      </div>
     </main>
   );
 }

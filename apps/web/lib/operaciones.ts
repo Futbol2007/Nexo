@@ -2,6 +2,13 @@ import { API_NEXO } from "./config";
 
 export type EntradaEquipo = { nombre: string; integrantes: number[] };
 export type EntradaAsignacion = Record<string, unknown>;
+export type EntradaMision = {
+  nombre: string;
+  lugarId: number;
+  presupuesto: number;
+  objetivo: number;
+  rolesRequeridos: string[];
+};
 
 type ErrorAPI = Error & { status: number; mensaje: string };
 
@@ -148,4 +155,11 @@ export async function eliminarAsignacion(
   id: number,
 ): Promise<void> {
   await solicitarJSON(`${coleccion("asignaciones")}/${id}`, token, "DELETE");
+}
+
+export async function crearMision(
+  token: string,
+  datos: EntradaMision,
+): Promise<unknown> {
+  return solicitarJSON(`${API_NEXO}/misiones`, token, "POST", datos);
 }

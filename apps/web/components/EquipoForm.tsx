@@ -50,12 +50,8 @@ export function EquipoForm({
   const [equipoCreado, setEquipoCreado] = useState<Equipo | null>(null);
   const [asignacion, setAsignacion] = useState("");
   const [asignaciones, setAsignaciones] = useState<unknown[]>([]);
-  const idsIniciales =
-    integrantesIniciales.length >= 2
-      ? integrantesIniciales.slice(0, 4)
-      : heroes.length >= 2
-        ? heroes.slice(0, 4).map(({ id }) => id)
-        : [heroes[0]?.id ?? 0, heroes[1]?.id ?? 0];
+  const idsIniciales = integrantesIniciales.slice(0, 4);
+  while (idsIniciales.length < 2) idsIniciales.push(0);
   const valoresIniciales = idsIniciales.map((id) => ({ id }));
 
   const {
