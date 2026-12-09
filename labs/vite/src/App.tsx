@@ -1,5 +1,8 @@
-import { useState } from "react";
-import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { useEffect, useState } from "react";
+import {
+  mediaEstadisticas,
+  resumirEquipo,
+} from "../../../packages/dominio/resumir";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { Catalogo } from "./Catalogo";
@@ -22,6 +25,34 @@ function ContenidoApp() {
     nombre: string;
     presupuesto: number;
   } | null>(null);
+  const [mediaWasm, setMediaWasm] = useState<
+    (fuerza: number, inteligencia: number, velocidad: number) => number
+  >(() => mediaEstadisticas);
+  const [estadoWasm, setEstadoWasm] = useState("Cargando WebAssembly…");
+  useEffect(() => {
+    let activo = true;
+    WebAssembly.instantiateStreaming(fetch("/potencia.wasm"))
+      .then(({ instance }) => {
+        const wasm = instance.exports.media as (
+          fuerza: number,
+          inteligencia: number,
+          velocidad: number,
+        ) => number;
+        if (activo) {
+          setMediaWasm(() => wasm);
+          setEstadoWasm("WebAssembly activo");
+        }
+      })
+      .catch(() => {
+        if (activo) {
+          setMediaWasm(() => mediaEstadisticas);
+          setEstadoWasm("WebAssembly no disponible; usando JavaScript");
+        }
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
   const fixtureInvalido =
     import.meta.env.DEV &&
     new URLSearchParams(window.location.search).get("fixture") === "invalido";
@@ -31,7 +62,7 @@ function ContenidoApp() {
   const equipo = ids
     .map((id) => heroes.find((heroe) => heroe.id === id))
     .filter((heroe): heroe is Heroe => heroe !== undefined);
-  const resumen = resumirEquipo(equipo);
+  const resumen = resumirEquipo(equipo, mediaWasm);
 
   const cargarBriefing = async () => {
     const { etiquetaMision } =
@@ -48,6 +79,7 @@ function ContenidoApp() {
       </header>
       <button onClick={cargarBriefing}>Cargar ejemplo de misión</button>
       <PresupuestoSignals />
+      <p role="status">{estadoWasm}</p>
       {briefing && (
         <p role="status">
           Briefing: «{briefing?.nombre}» · {briefing?.presupuesto ?? 0} créditos
