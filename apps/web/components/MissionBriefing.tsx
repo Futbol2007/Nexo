@@ -11,8 +11,6 @@ export function MissionBriefing({ id }: { id: number }) {
 
   useEffect(() => {
     let vigente = true;
-    setCargando(true);
-    setError("");
     consultarMision(id)
       .then((datos) => {
         if (vigente) setMision(datos);
@@ -34,7 +32,14 @@ export function MissionBriefing({ id }: { id: number }) {
     return (
       <div role="alert">
         <p>{error}</p>
-        <button type="button" onClick={() => setIntento((n) => n + 1)}>
+        <button
+          type="button"
+          onClick={() => {
+            setCargando(true);
+            setError("");
+            setIntento((n) => n + 1);
+          }}
+        >
           Reintentar
         </button>
       </div>

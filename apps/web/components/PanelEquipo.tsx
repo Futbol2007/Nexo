@@ -20,9 +20,6 @@ export function PanelEquipo({ heroes, mision, misionId, briefing }: Props) {
     .map((id) => indiceHeroes.get(id))
     .filter((heroe): heroe is HeroeCatalogo => heroe !== undefined);
   const resumen = resumirEquipo(equipo);
-  const rolesFaltantes = mision.rolesRequeridos.filter(
-    (rol) => !resumen.roles.includes(rol),
-  );
   const porcentajePresupuesto = mision.presupuesto
     ? Math.min(100, (resumen.coste / mision.presupuesto) * 100)
     : 0;
