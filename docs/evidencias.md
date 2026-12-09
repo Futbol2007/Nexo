@@ -42,6 +42,17 @@ de este paso 29. No he creado un commit nuevo.
 | 28 | `scripts/comprobarPublicacion.ts` | `comprobarPublicacion` | Tres simulaciones Node: 200/200, 200/503 y fallo de red en frontend con API 200. |
 | 29 | `packages/dominio/revisarEntrega.ts`, `tests/revisarEntrega.test.ts` | `revisarEntrega` | `tests/revisarEntrega.test.ts` verifica faltantes, duplicados, blancos, límites y este índice. |
 
+## Módulo 4 · Componentes UI modernos
+
+`primitivos.css` reúne los valores de marca en bruto; `semanticos.css` los asigna
+a usos como fondo, superficie, borde, texto, acento, foco y peligro. Los
+componentes consumen los nombres semánticos, no colores individuales. Así,
+`.tema-formacion` puede cambiar únicamente `--color-acento`,
+`--color-acento-hover` y `--color-foco` a los primitivos dorados, reutilizando
+los mismos estilos de controles sin duplicar reglas ni modificar componentes.
+Las propiedades personalizadas heredan en la cascada, por lo que el tema se
+limita al subárbol que recibe `.tema-formacion`.
+
 ## Estado de lectura desde cero
 
 El README indica `npm install` y `npm run dev`. No pude completar una instalación
