@@ -1,0 +1,204 @@
+"use client";
+
+import { useState } from "react";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useFieldArray, useForm } from "react-hook-form";
+import { crearEquipo } from "../lib/operaciones";
+import { equipoSchema } from "../lib/formulario";
+import { useSesion } from "../context/sesion";
+import type { Heroe } from "../../../packages/dominio/tipos";
+
+const formularioSchema = z
+  .object({
+    nombre: equipoSchema.shape.nombre,
+    integrantes: z
+      .array(
+        z.object({
+          id: z.coerce
+            .number()
+            .int()
+            .positive("El ID debe ser un entero positivo."),
+        }),
+      )
+      .min(2, "El equipo debe tener al menos 2 héroes.")
+      .max(4, "El equipo admite máximo 4 héroes."),
+  })
+  .transform(({ nombre, integrantes }) => ({
+    nombre,
+    integrantes: integrantes.map(({ id }) => id),
+  }))
+  .pipe(equipoSchema);
+
+type ValoresFormulario = z.input<typeof formularioSchema>;
+type DatosEquipo = z.output<typeof formularioSchema>;
+
+export function EquipoForm({
+  heroes = [],
+  integrantesIniciales = [],
+}: {
+  heroes?: Heroe[];
+  integrantesIniciales?: number[];
+}) {
+  const { sesion, limpiarSesion } = useSesion();
+  const [errorServidor, setErrorServidor] = useState("");
+  const [guardado, setGuardado] = useState("");
+  const idsIniciales =
+    integrantesIniciales.length >= 2
+      ? integrantesIniciales.slice(0, 4)
+      : heroes.length >= 2
+        ? heroes.slice(0, 4).map(({ id }) => id)
+        : [heroes[0]?.id ?? 0, heroes[1]?.id ?? 0];
+  const valoresIniciales = idsIniciales.map((id) => ({ id }));
+
+  const {
+    control,
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ValoresFormulario, undefined, DatosEquipo>({
+    resolver: zodResolver(formularioSchema),
+    defaultValues: { nombre: "", integrantes: valoresIniciales },
+  });
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "integrantes",
+    keyName: "claveCampo",
+  });
+
+  async function enviar(datos: DatosEquipo) {
+    setErrorServidor("");
+    setGuardado("");
+
+    // Valida el objeto que se enviará a la API con el mismo esquema público.
+    const resultado = equipoSchema.safeParse(datos);
+    if (!resultado.success) {
+      for (const incidencia of resultado.error.issues) {
+        if (incidencia.path[0] === "nombre") {
+          setError("nombre", { type: "manual", message: incidencia.message });
+        } else if (incidencia.path[0] === "integrantes") {
+          setError("root.integrantes", {
+            type: "manual",
+            message: incidencia.message,
+          });
+        }
+      }
+      return;
+    }
+
+    if (!sesion) {
+      setErrorServidor("Inicia sesión para guardar el equipo.");
+      return;
+    }
+
+    try {
+      const respuesta = await crearEquipo(sesion.token, resultado.data);
+      setGuardado(JSON.stringify(respuesta));
+    } catch (causa) {
+      const status =
+        typeof causa === "object" && causa !== null && "status" in causa
+          ? causa.status
+          : undefined;
+      if (status === 401) limpiarSesion();
+      setErrorServidor(causa instanceof Error ? causa.message : String(causa));
+    }
+  }
+
+  return (
+    <section aria-labelledby="titulo-guardar-equipo">
+      <h2 id="titulo-guardar-equipo">Guardar equipo</h2>
+      {!sesion && (
+        <p>
+          <a href="/ingresar">Inicia sesión</a> para guardar el equipo.
+        </p>
+      )}
+      <form onSubmit={handleSubmit(enviar)} noValidate>
+        <label className="campo-formulario" htmlFor="nombre-equipo">
+          Nombre del equipo
+          <input
+            id="nombre-equipo"
+            autoComplete="off"
+            aria-invalid={Boolean(errors.nombre)}
+            aria-describedby={errors.nombre ? "error-nombre-equipo" : undefined}
+            {...register("nombre")}
+          />
+        </label>
+        {errors.nombre?.message && (
+          <p id="error-nombre-equipo" role="alert">
+            {errors.nombre.message}
+          </p>
+        )}
+
+        <fieldset>
+          <legend>Integrantes (2 a 4 héroes)</legend>
+          {fields.map((campo, indice) => (
+            <div className="campo-formulario" key={campo.claveCampo}>
+              <label htmlFor={`integrante-${indice}`}>
+                ID del héroe {indice + 1}
+              </label>
+              {heroes.length > 0 ? (
+                <select
+                  id={`integrante-${indice}`}
+                  aria-invalid={Boolean(errors.integrantes?.[indice]?.id)}
+                  {...register(`integrantes.${indice}.id`, {
+                    valueAsNumber: true,
+                  })}
+                >
+                  <option value={0}>Selecciona un héroe</option>
+                  {heroes.map((heroe) => (
+                    <option key={heroe.id} value={heroe.id}>
+                      {heroe.nombre} · #{heroe.id}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id={`integrante-${indice}`}
+                  type="number"
+                  min="1"
+                  step="1"
+                  aria-invalid={Boolean(errors.integrantes?.[indice]?.id)}
+                  {...register(`integrantes.${indice}.id`, {
+                    valueAsNumber: true,
+                  })}
+                />
+              )}
+              {errors.integrantes?.[indice]?.id?.message && (
+                <p role="alert">{errors.integrantes[indice]?.id?.message}</p>
+              )}
+              <button
+                type="button"
+                onClick={() => remove(indice)}
+                disabled={fields.length <= 2 || isSubmitting}
+                aria-label={`Quitar integrante ${indice + 1}`}
+              >
+                Quitar
+              </button>
+            </div>
+          ))}
+          {errors.integrantes?.message && (
+            <p role="alert">{errors.integrantes.message}</p>
+          )}
+          {errors.root?.integrantes?.message && (
+            <p role="alert">{errors.root.integrantes.message}</p>
+          )}
+          <button
+            type="button"
+            onClick={() => append({ id: 0 })}
+            disabled={fields.length >= 4 || isSubmitting}
+          >
+            Añadir integrante
+          </button>
+        </fieldset>
+
+        <button type="submit" disabled={!sesion || isSubmitting}>
+          {isSubmitting ? "Guardando…" : "Guardar equipo"}
+        </button>
+      </form>
+      {isSubmitting && <p role="status">Enviando equipo…</p>}
+      {errorServidor && <p role="alert">{errorServidor}</p>}
+      {guardado && <p role="status">Equipo guardado: {guardado}</p>}
+    </section>
+  );
+}
