@@ -3,6 +3,7 @@ import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { Catalogo } from "./Catalogo";
+import { PresupuestoSignals } from "./PresupuestoSignals";
 import { EquipoProveedor, useEquipo } from "./EquipoContext";
 
 export function App() {
@@ -46,6 +47,7 @@ function ContenidoApp() {
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
       <button onClick={cargarBriefing}>Cargar ejemplo de misión</button>
+      <PresupuestoSignals />
       {briefing && (
         <p role="status">
           Briefing: «{briefing?.nombre}» · {briefing?.presupuesto ?? 0} créditos
