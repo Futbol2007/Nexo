@@ -13,8 +13,7 @@ export function crearCacheCatalogo<T>(cargar: () => Promise<T>): {
       if (pendiente) return pendiente;
 
       const versionCarga = version;
-      let solicitud: Promise<T>;
-      solicitud = Promise.resolve()
+      const solicitud = Promise.resolve()
         .then(cargar)
         .then(
           (resultado) => {

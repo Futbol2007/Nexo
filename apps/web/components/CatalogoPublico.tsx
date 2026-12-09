@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { EnlaceHeroe } from "./EnlaceHeroe";
 import { crearCacheCatalogo } from "../lib/cacheCatalogo";
 import { obtenerHeroes } from "../lib/servicios";
@@ -59,7 +59,7 @@ export function CatalogoPublico() {
   const [cargando, setCargando] = useState(true);
   const [medicion, setMedicion] = useState({ peticiones: 0, milisegundos: 0 });
 
-  const cargar = useCallback(async () => {
+  async function cargar() {
     setCargando(true);
     setError("");
     try {
@@ -74,11 +74,36 @@ export function CatalogoPublico() {
       });
       setCargando(false);
     }
-  }, []);
+  }
 
   useEffect(() => {
-    void cargar();
-  }, [cargar]);
+    let vigente = true;
+    cacheCatalogo
+      .obtener()
+      .then((respuesta) => {
+        if (vigente) {
+          setPagina(validarPagina(respuesta));
+          setError("");
+        }
+      })
+      .catch((causa: unknown) => {
+        if (vigente) {
+          setError(causa instanceof Error ? causa.message : String(causa));
+        }
+      })
+      .finally(() => {
+        if (vigente) {
+          setMedicion({
+            peticiones: peticionesCatalogo,
+            milisegundos: duracionUltimaPeticion,
+          });
+          setCargando(false);
+        }
+      });
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   function actualizar() {
     cacheCatalogo.invalidar();
