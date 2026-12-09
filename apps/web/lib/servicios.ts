@@ -1,5 +1,6 @@
 export type EntradaEquipo = { nombre: string; integrantes: number[] };
 import { API_NEXO } from "./config";
+import { misionCatalogoSchema, type MisionCatalogo } from "./catalogoTipos";
 
 async function solicitarJSON(url: string, opciones: RequestInit = {}) {
   const response = await fetch(url, opciones);
@@ -54,4 +55,36 @@ export async function crearEquipo(token: string, datos: EntradaEquipo) {
     },
     body: JSON.stringify(datos),
   });
+}
+
+export async function listarMisiones(token: string): Promise<MisionCatalogo[]> {
+  const misiones: MisionCatalogo[] = [];
+  let pagina = 1;
+  let haySiguiente = true;
+
+  while (haySiguiente) {
+    const respuesta: unknown = await solicitarJSON(
+      `${API_NEXO}/misiones?pagina=${pagina}`,
+      {
+        method: "GET",
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      },
+    );
+
+    if (typeof respuesta !== "object" || respuesta === null || !("results" in respuesta) || !("next" in respuesta)) {
+      throw new Error("La API devolvió una página de misiones inválida.");
+    }
+
+    const resultados = respuesta.results;
+    if (!Array.isArray(resultados) || !resultados.every((mision) => misionCatalogoSchema.safeParse(mision).success)) {
+      throw new Error("La API devolvió misiones con formato inválido.");
+    }
+
+    misiones.push(...resultados.map((mision) => misionCatalogoSchema.parse(mision)));
+    haySiguiente = respuesta.next !== null;
+    pagina += 1;
+  }
+
+  return misiones;
 }
