@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
+import { MissionBriefing } from "../../../components/MissionBriefing";
 import { Pendiente } from "../../../components/Pendiente";
 
 type Props = {
@@ -17,12 +18,7 @@ export default async function Formacion({ params }: Props) {
       <Link href="/">← Volver a la campaña</Link>
       <p className="kicker">Cuartel de operaciones</p>
       <h1>Formación · misión {id}</h1>
-      <Pendiente pasos={[22, 12]} titulo="Briefing de la misión">
-        Consulta la misión con consultarMision(misionId) por GraphQL (paso 22) y
-        muestra nombre, lugar, presupuesto, objetivo y roles en un diálogo
-        accesible: foco atrapado, Escape para cerrar y foco de vuelta al botón
-        que lo abrió.
-      </Pendiente>
+      <MissionBriefing id={misionId} />
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">
           <FiltrosCatalogo />

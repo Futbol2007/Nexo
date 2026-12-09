@@ -4,9 +4,10 @@ import { useState } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
-import { crearEquipo } from "../lib/operaciones";
+import { crearEquipo, listarAsignaciones } from "../lib/operaciones";
 import { equipoSchema } from "../lib/formulario";
-import { interpretarEquipo } from "../lib/respuestaEquipo";
+import { asignarEquipo } from "../lib/consultas";
+import { interpretarEquipo, type Equipo } from "../lib/respuestaEquipo";
 import { useSesion } from "../context/sesion";
 import type { Heroe } from "../../../packages/dominio/tipos";
 
@@ -37,13 +38,18 @@ type DatosEquipo = z.output<typeof formularioSchema>;
 export function EquipoForm({
   heroes = [],
   integrantesIniciales = [],
+  misionId,
 }: {
   heroes?: Heroe[];
   integrantesIniciales?: number[];
+  misionId?: number;
 }) {
   const { sesion, limpiarSesion } = useSesion();
   const [errorServidor, setErrorServidor] = useState("");
   const [guardado, setGuardado] = useState("");
+  const [equipoCreado, setEquipoCreado] = useState<Equipo | null>(null);
+  const [asignacion, setAsignacion] = useState("");
+  const [asignaciones, setAsignaciones] = useState<unknown[]>([]);
   const idsIniciales =
     integrantesIniciales.length >= 2
       ? integrantesIniciales.slice(0, 4)
@@ -71,6 +77,8 @@ export function EquipoForm({
   async function enviar(datos: DatosEquipo) {
     setErrorServidor("");
     setGuardado("");
+    setEquipoCreado(null);
+    setAsignacion("");
 
     // Valida el objeto que se enviará a la API con el mismo esquema público.
     const resultado = equipoSchema.safeParse(datos);
@@ -100,6 +108,7 @@ export function EquipoForm({
         setErrorServidor(`Formato de respuesta: ${equipo.error}.`);
         return;
       }
+      setEquipoCreado(equipo.equipo);
       setGuardado(JSON.stringify(equipo.equipo));
     } catch (causa) {
       const status =
@@ -113,6 +122,24 @@ export function EquipoForm({
           ? `Error HTTP ${status}: ${mensaje}`
           : `Error de red: ${mensaje}`,
       );
+    }
+  }
+
+  async function asignarMision() {
+    if (!sesion || !equipoCreado || misionId === undefined) return;
+    setErrorServidor("");
+    setAsignacion("");
+    try {
+      const respuesta = await asignarEquipo(sesion.token, {
+        equipoId: equipoCreado.id,
+        misionId,
+      });
+      setAsignacion(JSON.stringify(respuesta));
+      const listaActualizada = await listarAsignaciones(sesion.token);
+      setAsignaciones(listaActualizada);
+    } catch (causa) {
+      const mensaje = causa instanceof Error ? causa.message : String(causa);
+      setErrorServidor(`Error GraphQL al asignar: ${mensaje}`);
     }
   }
 
@@ -210,6 +237,19 @@ export function EquipoForm({
       {isSubmitting && <p role="status">Enviando equipo…</p>}
       {errorServidor && <p role="alert">{errorServidor}</p>}
       {guardado && <p role="status">Equipo guardado: {guardado}</p>}
+      {equipoCreado && misionId !== undefined && (
+        <div>
+          <button type="button" onClick={() => void asignarMision()}>
+            Asignar a misión {misionId}
+          </button>
+          {asignacion && (
+            <div role="status">
+              <p>Asignación confirmada: {asignacion}</p>
+              <p>Asignaciones actualizadas: {JSON.stringify(asignaciones)}</p>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }
